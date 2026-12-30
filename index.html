@@ -456,7 +456,7 @@ function render(announce,dir){const [n,p]=stack[stack.length-1];closeDlg();const
 
 /* ---------- AI (Claude through the page's sample capability) ---------- */
 /* Outside Claude (for example on GitHub Pages) the page asks a small helper server instead. The helper keeps the AI key; this address is public and is NOT a key. Leave it empty to switch the helper off. */
-const AI_ENDPOINT="";
+const AI_ENDPOINT="https://drug-interaid-ai.graceta7899.workers.dev/";
 function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(b)})}
 async function remoteSample(prompt,o={}){const body={prompt:String(prompt),tier:o.modelTier==="quick"?"quick":"default"};
   if(o.images&&o.images[0]){body.image=await blobB64(o.images[0]);body.media_type=o.images[0].type||"image/jpeg"}
