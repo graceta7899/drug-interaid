@@ -455,9 +455,19 @@ function reset(name){stack.length=0;stack.push([name]);render(true,"fade")}
 function render(announce,dir){const [n,p]=stack[stack.length-1];closeDlg();const keep=$("#toast");app.innerHTML="";app.appendChild(keep);const el=document.createElement("div");el.className="scr"+(dir?" "+dir:"");el.style.cssText="display:flex;flex-direction:column;flex:1;min-height:0";app.insertBefore(el,keep);SCREENS[n](el,p);if(announce&&ANN[n])say(ANN[n](p),true)}
 
 /* ---------- AI (Claude through the page's sample capability) ---------- */
-async function getSample(){try{if(!window.claude||!window.claude.use)return null;return await window.claude.use("sample")}catch(e){return null}}
+/* Outside Claude (for example on GitHub Pages) the page asks a small helper server instead. The helper keeps the AI key; this address is public and is NOT a key. Leave it empty to switch the helper off. */
+const AI_ENDPOINT="";
+function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(b)})}
+async function remoteSample(prompt,o={}){const body={prompt:String(prompt),tier:o.modelTier==="quick"?"quick":"default"};
+  if(o.images&&o.images[0]){body.image=await blobB64(o.images[0]);body.media_type=o.images[0].type||"image/jpeg"}
+  let r;try{r=await fetch(AI_ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:o.signal})}catch(e){throw {code:"network"}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===429)throw {code:j.error==="daily_limit"?"daily_limit":"rate_limited"};
+  if(!r.ok)throw {code:"failed",message:String(j.error||r.status)};
+  const text=String(j.text||"");if(o.onText)o.onText({text,delta:text});return {text}}
+async function getSample(){try{if(window.claude&&window.claude.use){const s=await window.claude.use("sample");if(s)return s}}catch(e){}return AI_ENDPOINT?remoteSample:null}
 function parseJson(txt){const m=String(txt).replace(/```json\s*/g,"").replace(/```/g,"");const a=m.indexOf("{"),b=m.lastIndexOf("}");if(a<0||b<0)throw new Error("no json");return JSON.parse(m.slice(a,b+1))}
-function aiError(e){if(e&&e.code==="not_granted")return L("未獲准使用 AI，無法分析","AI use was not allowed");if(e&&e.code==="rate_limited")return L("使用太頻密，請稍後再試","Too many requests, try again later");return null}
+function aiError(e){if(e&&e.code==="not_granted")return L("未獲准使用 AI，無法分析","AI use was not allowed");if(e&&e.code==="rate_limited")return L("使用太頻密，請稍後再試","Too many requests, try again later");if(e&&e.code==="daily_limit")return L("今日嘅 AI 使用次數已經用完，請聽日再試","Today's AI quota is used up. Please try again tomorrow.");return null}
 const NO_AI=()=>L("此頁面暫時用唔到 AI 功能，請喺 Claude 入面開啟呢個 app","AI is not available in this view. Open the app inside Claude.");
 
 /* ---------- screens ---------- */
