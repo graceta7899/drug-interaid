@@ -8,7 +8,7 @@
 //   ANTHROPIC_API_KEY   the API key (type: Secret)
 // Optional plain-text variables:
 //   ALLOWED_ORIGINS     comma-separated sites allowed to call this Worker
-//   DAILY_LIMIT         most AI calls per day in total (default 5000)
+//   DAILY_LIMIT         most AI calls per day in total (default 1000)
 // Optional KV binding named LIMITS makes the daily limit exact across servers.
 
 const DEFAULT_ORIGINS = ["https://graceta7899.github.io"];
@@ -17,7 +17,10 @@ const MAX_PROMPT_CHARS = 12000;
 const MAX_IMAGE_B64_CHARS = 4000000; // about 3 MB of picture
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const PER_IP_PER_MINUTE = 40;
-const DEFAULT_DAILY_LIMIT = 5000;
+const DEFAULT_DAILY_LIMIT = 1000;
+// Presentation days (Hong Kong dates) get a higher daily limit on their own.
+const EVENT_DAYS = ["2027-02-27", "2027-02-28"];
+const EVENT_DAILY_LIMIT = 5000;
 const MAX_TOKENS = 4096;
 
 // Best-effort counters kept in memory. Cloudflare may run several copies of the
@@ -61,8 +64,10 @@ function tooFast(ip, now) {
 }
 
 async function overDailyLimit(env, now) {
-  const limit = Number(env.DAILY_LIMIT) > 0 ? Number(env.DAILY_LIMIT) : DEFAULT_DAILY_LIMIT;
-  const today = new Date(now).toISOString().slice(0, 10);
+  const base = Number(env.DAILY_LIMIT) > 0 ? Number(env.DAILY_LIMIT) : DEFAULT_DAILY_LIMIT;
+  // Days are counted in Hong Kong time (UTC+8), so the count resets at midnight there.
+  const today = new Date(now + 8 * 3600000).toISOString().slice(0, 10);
+  const limit = EVENT_DAYS.includes(today) ? Math.max(base, EVENT_DAILY_LIMIT) : base;
   if (env.LIMITS) {
     const key = "day:" + today;
     const used = Number(await env.LIMITS.get(key)) || 0;
