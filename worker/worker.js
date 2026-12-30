@@ -8,7 +8,7 @@
 //   ANTHROPIC_API_KEY   the API key (type: Secret)
 // Optional plain-text variables:
 //   ALLOWED_ORIGINS     comma-separated sites allowed to call this Worker
-//   DAILY_LIMIT         most AI calls per day in total (default 300)
+//   DAILY_LIMIT         most AI calls per day in total (default 5000)
 // Optional KV binding named LIMITS makes the daily limit exact across servers.
 
 const DEFAULT_ORIGINS = ["https://graceta7899.github.io"];
@@ -16,8 +16,8 @@ const MODELS = { default: "claude-sonnet-5-6", quick: "claude-haiku-5-5" };
 const MAX_PROMPT_CHARS = 12000;
 const MAX_IMAGE_B64_CHARS = 4000000; // about 3 MB of picture
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const PER_IP_PER_MINUTE = 12;
-const DEFAULT_DAILY_LIMIT = 300;
+const PER_IP_PER_MINUTE = 40;
+const DEFAULT_DAILY_LIMIT = 5000;
 const MAX_TOKENS = 4096;
 
 // Best-effort counters kept in memory. Cloudflare may run several copies of the
