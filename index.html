@@ -37,6 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 </defs></svg>
 <style>
 .scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.scroll>*{flex-shrink:0}
 .glass{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--shadow);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .card{padding:16px}
 .btn{border:0;border-radius:16px;min-height:50px;padding:10px 18px;color:#fff;background:var(--btn);font-weight:700;font-size:16px;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;overflow-wrap:anywhere;box-shadow:var(--btnsh);transition:transform .12s}
@@ -140,7 +141,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .msg.red{border-left:6px solid var(--red)}.msg.yellow{border-left:6px solid var(--amber)}.msg.green{border-left:6px solid var(--green)}.msg.unknown{border-left:6px solid #7b8b92}
 .pair{display:flex;align-items:center;gap:10px;font-weight:700;overflow-wrap:anywhere}.pair img{width:40px;height:40px;object-fit:cover;border-radius:12px;flex:none;background:#fff}
 .msg p{font-size:15px;overflow-wrap:anywhere}
-select.sel{width:100%;min-height:48px;border-radius:16px;border:1px solid var(--edge);background:var(--glass2);padding:8px 14px;font-weight:700;box-shadow:var(--shadow)}
+select.sel{flex:none;width:100%;height:54px;min-height:54px;line-height:1.3;font-size:17px;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:16px;border:1px solid var(--edge);background:var(--glass2);padding:8px 44px 8px 14px;font-weight:700;box-shadow:var(--shadow)}
+.selw{position:relative;flex:none}.selw::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;margin-top:-8px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);pointer-events:none}
 /* user + guide */
 .menu{border:0;border-bottom:1px solid rgba(15,42,51,.08);background:none;text-align:left;padding:14px 4px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px;width:100%}
 .menu:last-child{border:0}.menu span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -162,6 +164,7 @@ details.more{margin-top:10px}details.more summary{font-size:14px;color:var(--mut
 details.ev summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(15,42,51,.12);font-weight:800;cursor:pointer;color:var(--accent2)}
 details.ev summary::-webkit-details-marker{display:none}
 .evb{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+a.lk.gg{width:64px;min-height:56px;padding:0;justify-content:center;gap:4px;align-self:flex-start}a.lk.gg span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 a.lk{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:14px;background:rgba(47,125,246,.1);color:#1456c4;font-weight:700;text-decoration:none;font-size:14.5px;overflow-wrap:anywhere}
 .prog{padding:26px 22px 24px;gap:10px}
 .track-wrap{position:relative;width:calc(100% - 60px);margin:74px auto 6px}
@@ -681,13 +684,14 @@ const q=s=>encodeURIComponent(s);
 const HA={warfarin:["華法林（口服抗凝血藥）","Warfarin"],doac:["口服直接抗凝血藥","Direct Oral Anticoagulants"],angina:["抗心絞痛藥","Antianginal Medications"],chol:["降膽固醇藥","Cholesterol-lowering Medications"],bp:["降高血壓藥","Antihypertensive Medications"],hf:["抗心臟衰竭藥","Heart Failure Medications"],sugar:["降血糖藥","Medications to lower blood sugar"],insulin:["胰島素注射劑","Insulin Injection"],endo:["內分泌科藥物","Medications for endocrine diseases"],ckd:["抗慢性腎臟疾病藥","Medications for Chronic Kidney Disease"],parkinson:["帕金遜症之藥物","Medications for Parkinson's disease"],valproate:["使用 Valproate","Use of Valproate"],asthma:["認識哮喘藥物","Asthma medications"],copd:["慢阻肺病藥物之認識","COPD medications"],fentanyl:["芬太尼藥貼","Fentanyl Patches"],allopurinol:["別嘌醇","Allopurinol"],steroid:["外用類固醇藥物","Topical steroids"],eyedrop:["眼藥水","Eye Drops"],eyeoint:["眼藥膏","Eye Ointment"],eardrop:["滴耳藥水","Ear Drops"],nasal:["噴鼻劑／滴鼻藥水","Nasal Sprays / Drops"],lozenge:["喉片（喉糖）","Lozenges"],mouthwash:["漱口藥水","Mouthwash"],enema:["灌腸劑","Enemas"],pessary:["陰道栓劑","Pessaries"],suppository:["肛門栓劑","Suppositories"]};
 let haTopic={};
 function evidence(p,a,b){const A1=a.en||a.zh,B1=b.en||b.zh;const G="https://www.google.com/search?q=";
-  const links=[[I("search",20),L("喺 Google 搜尋呢兩隻藥","Search Google for these two"),G+q(lang==="zh"?`${A1} ${B1} 可唔可以一齊食 藥物相互作用`:`can I take ${A1} with ${B1} drug interaction`)]];
+  const GG=`<svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+  const links=[[GG+I("search",18),L("喺 Google 搜尋呢兩隻藥","Search Google for these two"),G+q(lang==="zh"?`${A1} ${B1} 可唔可以一齊食 藥物相互作用`:`can I take ${A1} with ${B1} drug interaction`)]];
   [a,b].forEach(d=>{const k=haTopic[d.id];if(!k||!HA[k])return;links.push([I("book",20),L(`醫管局藥物教育資訊：${HA[k][0]}（${dname(d)}）`,`Hospital Authority drug education: ${HA[k][1]} (${dname(d)})`),lang==="zh"?"https://www.ha.org.hk/hadf/zh-hk/Drug-Education-Resources.html":"https://www.ha.org.hk/hadf/en-us/Drug-Education-Resources.html"])});
-  return links.map(([ic,n,u])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic}<span>${esc(n)}</span></a>`).join("")}
+  return links.map(([ic,n,u],k)=>`<a class="lk${k?"":" gg"}" href="${esc(u)}" target="_blank" rel="noopener noreferrer"${k?"":` aria-label="${esc(n)}" title="${esc(n)}" data-say="${esc(n)}"`}>${ic}<span>${esc(n)}</span></a>`).join("")}
 function scrMessages(el){let f=0;const F=[null,"red","yellow","green"];const top=lastPairs.length?lastPairs[0].level:"green",lit=top==="unknown"?"yellow":top;
   const draw=()=>{const rows=lastPairs.filter(p=>!F[f]||p.level===F[f]||(F[f]==="yellow"&&p.level==="unknown"));
   el.innerHTML=`${bar(t("danger"))}<div class="light-row glass"><div class="light" role="img" aria-label="${t(lit)}"><i class="r ${lit==="red"?"on":""}"></i><i class="y ${lit==="yellow"?"on":""}"></i><i class="g ${lit==="green"?"on":""}"></i></div><div class="grow"><b>${t(top)}</b><span>${t(top+"T")}</span></div></div>
-  <div class="scroll"><select class="sel" id="sp" aria-label="${L("篩選","Filter")}">${t("selAll").map((s,i)=>`<option value="${i}" ${i===f?"selected":""}>${s}</option>`).join("")}</select>
+  <div class="scroll"><div class="selw"><select class="sel" id="sp" aria-label="${L("篩選","Filter")}">${t("selAll").map((s,i)=>`<option value="${i}" ${i===f?"selected":""}>${s}</option>`).join("")}</select></div>
   ${rows.length?rows.map(p=>{const a=byId(p.a),b=byId(p.b);if(!a||!b)return "";return `<div class="msg glass ${p.level}"><span><span class="tag ${p.level}">${sym(p.level)}${t(p.level)}・${p.level==="yellow"?t("gap")(p.gap):t(p.level+"T")}</span>${p.level==="red"&&p.basis?`<span class="bchip">${p.basis==="known"?L("已知有相互作用","Known interaction"):L("AI 判斷唔到","AI could not judge")}</span>`:p.level==="green"&&p.basis==="no_data"?`<span class="bchip">${L("未有研究資料，唔代表安全","Not studied, not proof of safety")}</span>`:""}</span><div class="pair"><img decoding="sync" src="${esc(pic(a))}" alt=""><span>${esc(dname(a))}</span></div><div class="pair"><img decoding="sync" src="${esc(pic(b))}" alt=""><span>${esc(dname(b))}</span></div>${p.reason?`<p><b>${t("why")}</b>${esc(p.reason)}</p>`:""}${p.advice?`<p><b>${t("adv")}</b>${esc(p.advice)}</p>`:""}${evidence(p,a,b)}</div>`}).join(""):`<p class="empty">${L("呢個燈號冇結果","Nothing at this level")}</p>`}
   <details class="glass card"><summary style="font-weight:800">${t("std")}</summary><div style="padding-top:10px">${STD()}</div></details><p class="note center">${t("ai")}</p></div>`;
   $("#bk",el).onclick=back;$("#sp",el).onchange=e=>{f=+e.target.value;draw()}};draw()}
