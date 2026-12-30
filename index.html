@@ -388,7 +388,7 @@ const A=(n,s=96)=>style==="orig"&&OIMG[n]?`<img decoding="sync" class="ic" src="
 const PILL_URI="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e6f5f6"/><g transform="rotate(-38 60 60)"><rect x="30" y="45" width="60" height="30" rx="15" fill="#fff" stroke="#0a9aa0" stroke-width="3"/><path d="M60 45h15a15 15 0 0 1 0 30H60z" fill="#19b3b0"/></g></svg>`);
 
 /* ---------- visual style + touch feedback ---------- */
-let style=store.get("style","liquid");
+let style=store.get("style","orig");
 function applyStyle(){document.documentElement.dataset.style=style}
 applyStyle();
 const SYMB={red:"✕",yellow:"!",green:"✓",unknown:"?"};const sym=l=>`<span class="sym" aria-hidden="true">${SYMB[l]||""}</span>`;
